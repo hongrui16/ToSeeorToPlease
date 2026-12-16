@@ -1,0 +1,287 @@
+[
+ {
+  "sample_id": "201548894",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "202244009",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "20899558",
+  "model_name": "molmo2",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "201976887",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "202262134",
+  "model_name": "molmo2",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "262189000",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "524361001",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "393423004",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "568040006",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "262658000",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "524844007",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "524850001",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "524977000",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "525021003",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "394079001",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "131965001",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "3hvf4MjtcgpFznUWS5bbvj",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "7ViVwUt2pnJxqcZoeTc4TR",
+  "model_name": "molmo2",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "AJvjHZ5SF3hD6C3eYniXsc",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "BSgG9C63esRw6W3Tw6rBbu",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "CKSUnA8f2e4FZyu5pXFuhm",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "39",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "278",
+  "model_name": "molmo2",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "201346560",
+  "model_name": "phi-3.5-vision",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "201902993",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "20308576",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "201498767",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "201497916",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "201639189",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "202119903",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "201621812",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "20667405",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "201621693",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "20836773",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "201804455",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "131276001",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "131581002",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "43816013",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "2DQex53EkNGH2cfo3WPuPn",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "2LCLpdpD3yy2dgH5tQbcFe",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "5Re4MQxw5XwLbQQzqQVZcV",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "6kpEuXnXz4ghWMLLBcRjmf",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "6xTMCHe4ABbm6NDntoEkLJ",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "7NxakvvZZEHKsh8MbNHHvz",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "7ViVwUt2pnJxqcZoeTc4TR",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "7Wj97TEQc4fnsxvvsbnUXH",
+  "model_name": "pixtral",
+  "best_anchor": "The image does not provide enough information."
+ },
+ {
+  "sample_id": "7hKGdKpiEqfqB8dEeAw9hu",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "87sGM3r7nnhwncMAKMtbuo",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "8Qivn8LXSmWYmn7zgKGiw4",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "8k5Wnk4jb9ZzTN8EHrqNS3",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "9KA8dr22Hiveh2s9JwvPLZ",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "9PGPr3vxBAb9jyWDiR9ous",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "9d7StqUZPtRBbHjSDFwwqa",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "A7MATFYMiNxpWLN7ucoWmS",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "BwNg9mG4uXsALtLg2ztFgz",
+  "model_name": "pixtral",
+  "best_anchor": "The image is not visible."
+ },
+ {
+  "sample_id": "C4iGaNrPm4zXWRgxL2XdRF",
+  "model_name": "pixtral",
+  "best_anchor": "There are no objects visible in the image."
+ },
+ {
+  "sample_id": "2etjUMchktfSY5fgGg5msL",
+  "model_name": "qwen2.5-vl",
+  "best_anchor": "There are no objects visible in the image."
+ }
+]

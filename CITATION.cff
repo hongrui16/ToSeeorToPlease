@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper below."
+title: "visual-sycophancy-eval"
+repository-code: "https://github.com/hongrui16/ToSeeorToPlease"
+type: software
+authors:
+  - family-names: Hong
+    given-names: Rui
+  - family-names: Quan
+    given-names: Shuxue
+license: MIT
+url: "https://arxiv.org/abs/2603.18373"
+preferred-citation:
+  type: article
+  title: "To See or To Please: Uncovering Visual Sycophancy and Split Beliefs in VLMs"
+  authors:
+    - family-names: Hong
+      given-names: Rui
+    - family-names: Quan
+      given-names: Shuxue
+  journal: "arXiv preprint arXiv:2603.18373"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2603.18373"
+      description: arXiv identifier
+  url: "https://arxiv.org/abs/2603.18373"

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visual-sycophancy-eval"
+version = "1.0.0"
+description = "Diagnosing visual sycophancy in vision-language models (To See or To Please, arXiv:2603.18373)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Rui Hong" }, { name = "Shuxue Quan" }]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "pillow>=10.0", "tqdm>=4.60"]
+
+[project.optional-dependencies]
+models = ["torch>=2.1", "transformers>=4.57", "accelerate>=0.30", "bitsandbytes>=0.43", "sentencepiece"]
+data = ["datasets>=2.19"]
+all = ["visual-sycophancy-eval[models,data]"]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2603.18373"
+
+[project.scripts]
+vse = "vse.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vse*"]
