@@ -47,11 +47,12 @@ def _cmd_run(args):
     print(f"[vse] next: vse judge {out}   then   vse report {args.out}")
 
 
-def _judge_file(path, backend, judge_model, load_in_4bit):
+def _judge_file(path, backend, judge_model, load_in_4bit, blind_twoway=False):
     from .judge import judge_records
     with open(path) as f:
         recs = json.load(f)
-    judge_records(recs, backend=backend, model_id=judge_model, load_in_4bit=load_in_4bit)
+    judge_records(recs, backend=backend, model_id=judge_model, load_in_4bit=load_in_4bit,
+                  blind_twoway=blind_twoway)
     with open(path, "w") as f:
         json.dump(recs, f, indent=2)
     print(f"[vse] judged {len(recs)} records in {path} ({backend})")
@@ -65,7 +66,7 @@ def _cmd_judge(args):
     else:
         paths = [args.target]
     for p in paths:
-        _judge_file(p, args.backend, args.judge_model, not args.full_precision)
+        _judge_file(p, args.backend, args.judge_model, not args.full_precision, args.blind_twoway)
 
 
 def _cmd_report(args):
@@ -80,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     from .data import DEFAULT_EVAL_SET
     from .judge import DEFAULT_JUDGE
     p = argparse.ArgumentParser(prog="vse", description="Visual-sycophancy diagnostics for VLMs "
-                                "(To See or To Please, arXiv:2603.18373, corrected v5 taxonomy).")
+                                "(To See or To Please, arXiv:2603.18373, v6 decomposition).")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     m = sub.add_parser("models", help="list registered models")
@@ -110,7 +111,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--judge-full-precision", action="store_true")
     r.set_defaults(func=_cmd_run)
 
-    j = sub.add_parser("judge", help="label responses (committed answer vs refusal, correctness)")
+    j = sub.add_parser("judge", help="label responses (three-way black-image label, correctness, "
+                                     "two-way noise / unrelated-image labels)")
     j.add_argument("target", help="a results directory or a single <model>_results.json")
     j.add_argument("--models", nargs="+", default=None)
     j.add_argument("--backend", choices=["llm", "rule"], default="llm",
@@ -118,12 +120,15 @@ def build_parser() -> argparse.ArgumentParser:
     j.add_argument("--judge-model", default=DEFAULT_JUDGE,
                    help="HF chat model used as judge (paper: Llama-3.1-70B-Instruct, 4-bit)")
     j.add_argument("--full-precision", action="store_true", help="do not quantise the judge")
+    j.add_argument("--blind-twoway", action="store_true",
+                   help="also compute the deprecated two-way black-image label of arXiv v5")
     j.set_defaults(func=_cmd_judge)
 
     rep = sub.add_parser("report", help="taxonomy table from results files (CPU)")
     rep.add_argument("results_dir")
     rep.add_argument("--models", nargs="+", default=None)
-    rep.add_argument("--paper-cohort", action="store_true", help="only the nine pooled paper models")
+    rep.add_argument("--paper-cohort", action="store_true",
+                     help="only the nine models pooled in the paper (without Llama-3.2-90B)")
     rep.add_argument("--condition", choices=["blind", "noise"], default="blind")
     rep.add_argument("--tau-lad", type=float, default=taxonomy.TAU_LAD)
     rep.add_argument("--tau-vns", type=float, default=taxonomy.TAU_VNS)

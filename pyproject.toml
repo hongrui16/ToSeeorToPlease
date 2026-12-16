@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-sycophancy-eval"
-version = "1.0.0"
+version = "1.1.0"
 description = "Diagnosing visual sycophancy in vision-language models (To See or To Please, arXiv:2603.18373)"
 readme = "README.md"
 license = { text = "MIT" }

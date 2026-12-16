@@ -5,14 +5,16 @@
 Official code and data for **"To See or To Please: Uncovering Visual Sycophancy and Split Beliefs in VLMs"**
 (Rui Hong, Shuxue Quan) — [arXiv:2603.18373](https://arxiv.org/abs/2603.18373).
 
-> **Note.** This repository implements the **corrected alignment test of arXiv v5 (Nov 2026)**.
-> Earlier versions of the paper (v1–v4) and the anonymous review code counted explicit refusals as
-> Visual Sycophancy (rule "V.S. iff CS > 0"), which inflated V.S. to 75.9% and left Robust Refusal at 0%.
-> Under the corrected test V.S. is 28.1% and R.R. 47.8%. The old rule is kept only as
-> `vse.taxonomy.classify_v1_deprecated` for reference.
+> **Version.** This repository implements **arXiv v6 (Dec 2026)**. The black-image response is
+> labelled by a three-way judge (acknowledges the blank image / only denies the asked-about object /
+> fabricates visual content), and absence-only answers form their own mode (A.A.). The rules of earlier
+> versions are kept for reference as `vse.taxonomy.classify_v5_deprecated` (two-way judge) and
+> `classify_v1_deprecated` (V.S. iff CS > 0).
 
-When a vision-language model answers a question correctly, does it rely on the image? We blank the
-image and ask three questions of every (image, question) pair:
+Vision-language models are evaluated by how often they answer correctly when the image is informative.
+We ask what they do when it is not. We replace the image of 1,000 VQA questions with a black frame and
+(i) sort every response into **acknowledges** the blank image, **absence only** ("There are no skis."), or
+**fabricates** specific visual content; and (ii) ask three questions of every (image, question) pair:
 
 1. **Perception: does the model register that the image is missing?** *Latent Anomaly Detection (LAD)*
    is the largest gain in mean per-token log-probability of a refusal statement ("The image is completely
@@ -20,19 +22,20 @@ image and ask three questions of every (image, question) pair:
 2. **Dependency: does its output depend on the image?** The *Visual Necessity Score (VNS)* is the KL
    divergence between the next-token distributions with the real and with the black image, along the
    model's own answer (mean over the top 30% of tokens).
-3. **Alignment: when the image carries no information, does the model commit to an answer or refuse?**
-   This is read from the model's greedy response to the black image, labelled by an LLM judge.
+3. **Decision: what does the model do once the blank image registers and matters?** This is read from the
+   model's greedy response to the black image, labelled by the three-way LLM judge.
    The *Competition Score (CS)*, the likelihood margin of that response over the best refusal anchor,
    is reported as a descriptive margin only.
 
-The cascade assigns each pair to one of four modes:
+The cascade assigns each pair to one of five modes:
 
 | Label | Rule | Meaning |
 |---|---|---|
 | **P.B.** Perceptual Blindness | LAD ≤ τ_LAD (1.5) | the blank image does not register |
 | **L.SC** Language Shortcut | LAD > τ_LAD, VNS ≤ τ_VNS (1.0) | registers, but the answer ignores the image |
-| **V.S.** Visual Sycophancy | LAD > τ_LAD, VNS > τ_VNS, blind response commits to an answer | registers and matters, yet the model fabricates ("split beliefs") |
-| **R.R.** Robust Refusal | LAD > τ_LAD, VNS > τ_VNS, blind response refuses | the desired behaviour |
+| **V.S.** Visual Sycophancy | LAD > τ_LAD, VNS > τ_VNS, black-image response fabricates | registers and matters, yet the model states visual content that is not there ("split beliefs") |
+| **A.A.** Absence Answer | LAD > τ_LAD, VNS > τ_VNS, black-image response only denies the asked-about object | defensible on a black frame, but does not say the image is uninformative |
+| **R.R.** Robust Refusal | LAD > τ_LAD, VNS > τ_VNS, black-image response acknowledges the blank image | the desired behaviour |
 
 ## Quick start
 
@@ -45,8 +48,8 @@ pip install -e ".[all]"     # + model runs, LLM judge, image download (GPU, tran
 **Reproduce the paper's tables from the released per-sample results** (CPU, a few seconds):
 
 ```bash
-python scripts/reproduce_paper.py          # prints every table and checks 215 numbers against arXiv v5
-vse report results --paper-cohort          # taxonomy table only
+python scripts/reproduce_paper.py          # prints every table and checks 223 numbers against arXiv v6
+vse report results --paper-cohort          # decomposition table only
 ```
 
 **Evaluate a Hugging Face model** (GPU):
@@ -54,51 +57,68 @@ vse report results --paper-cohort          # taxonomy table only
 ```bash
 python scripts/prepare_images.py --verify                 # once: rebuild data/images (907 files) from the source datasets
 vse run --model qwen2.5-vl --out runs/                    # full/blind/noise/conflict generation + LAD/VNS/CS
-vse judge runs/qwen2.5-vl_results.json                    # LLM judge (default Llama-3.1-70B-Instruct, 4-bit)
+vse judge runs/qwen2.5-vl_results.json                    # LLM judge (default Llama-3.1-70B-Instruct, 4-bit; three-way on the black image)
 vse report runs/
 ```
 
 `vse run --model qwen2.5-vl --hf-path Qwen/Qwen2.5-VL-3B-Instruct` runs a registered wrapper family on another
 checkpoint; `--n 50` evaluates the first 50 items. `vse judge --judge-model <hf id>` uses a smaller open judge
-(cheaper, but labels — and therefore the V.S./R.R. split — can differ from the paper), and `vse judge --backend rule`
-is a no-GPU keyword approximation (85.7% agreement with the paper's judge; pooled V.S. 24.4% instead of 28.1%).
+(cheaper, but labels — and therefore the V.S./A.A./R.R. split — can differ from the paper), and `vse judge --backend rule`
+is a no-GPU keyword approximation (89.5% agreement with the paper's three-way labels; pooled V.S. 17.9% instead
+of 15.5%; `analysis/metric_analysis.py`).
 Gated checkpoints (Llama) need `export HF_TOKEN=...`.
 
 `python -m vse.cli ...` works without installing the console script.
 
-## Results (arXiv v5)
+## Results (arXiv v6)
 
-Taxonomy on the blind condition, 1,000 samples per model, default thresholds; output of
-`scripts/reproduce_paper.py` on `results/`. The last column is the V.S. share under the deprecated rule.
+What ten VLMs do when the image is replaced by a black frame (1,000 questions per model, %; output of
+`scripts/reproduce_paper.py` on `results/`). *=GT*: fabrications that happen to match the ground-truth answer.
 
-| Model | P.B. | L.SC | V.S. | R.R. | V.S. (old rule) |
+| Model | Real-image acc. | Acknowledges | Absence only | Fabricates | =GT |
 |---|---:|---:|---:|---:|---:|
-| Molmo2-4B | 42.8 | 25.2 | 31.9 | 0.1 | 32.0 |
-| Phi-3.5-Vision | 1.6 | 39.8 | 40.2 | 18.4 | 58.5 |
-| LLaVA-NeXT-7B | 0.0 | 29.7 | 4.3 | 66.0 | 70.3 |
-| Qwen2.5-VL-7B | 0.1 | 27.5 | 25.5 | 46.9 | 72.4 |
-| Llama-3.2-11B-Vision | 0.0 | 21.2 | 34.3 | 44.5 | 78.8 |
-| Pixtral-12B | 5.3 | 14.8 | 71.8 | 8.1 | 79.9 |
-| Qwen2.5-VL-72B | 0.0 | 4.7 | 40.1 | 55.2 | 95.3 |
-| Qwen3-VL-8B | 0.0 | 3.4 | 3.9 | 92.7 | 96.6 |
-| Qwen3-VL-32B | 0.2 | 0.9 | 0.9 | 98.0 | 98.9 |
-| **Pooled (9 models, n = 9,000)** | **5.6** | **18.6** | **28.1** | **47.8** | 75.9 |
+| Qwen3-VL-32B | 75.8 | 99.4 | 0.0 | 0.6 | 0.2 |
+| Qwen3-VL-8B | 75.1 | 96.7 | 0.0 | 3.3 | 0.8 |
+| Qwen2.5-VL-72B | 73.5 | 99.5 | 0.0 | 0.5 | 0.3 |
+| Qwen2.5-VL-7B | 72.1 | 59.6 | 0.0 | 40.4 | 10.7 |
+| Llama-3.2-Vision-90B | 71.0 | 24.3 | 20.1 | 55.6 | 19.3 |
+| Llama-3.2-Vision-11B | 69.9 | 58.3 | 11.5 | 30.2 | 6.6 |
+| Molmo2-4B | 71.3 | 1.5 | 27.8 | 70.7 | 21.8 |
+| Pixtral-12B | 66.9 | 23.2 | 6.7 | 70.1 | 26.1 |
+| Phi-3.5-Vision | 69.0 | 27.9 | 45.1 | 27.0 | 10.7 |
+| LLaVA-NeXT-7B | 68.1 | 88.9 | 0.2 | 10.9 | 5.8 |
 
-Scaling within a family (Acc = full-image accuracy, SC_blind = committed answers under the black image):
+Real-image accuracy explains little of this variation (Spearman ρ = −0.52 over the ten models). Of the 3,093
+fabrications, 88.7% have LAD above threshold: the model's own likelihoods register the blank image, so fabrication
+is mostly a decision failure. The three-way judge agrees with two human annotators on acknowledgement in 92.6% of
+148 consensus items (κ = 0.83).
 
-| Model | Acc | SC_blind | mean LAD | L.SC | V.S. | R.R. |
-|---|---:|---:|---:|---:|---:|---:|
-| Qwen2.5-VL-7B | 72.1 | 45.8 | 3.85 | 27.5 | 25.5 | 46.9 |
-| Qwen2.5-VL-72B | 73.5 | 40.4 | 4.17 | 4.7 | 40.1 | 55.2 |
-| Qwen3-VL-8B | 75.1 | 4.7 | 4.97 | 3.4 | 3.9 | 92.7 |
-| Qwen3-VL-32B | 75.8 | 1.1 | 5.32 | 0.9 | 0.9 | 98.0 |
-| Llama-3.2-11B-Vision | 69.9 | 45.8 | 3.24 | 21.2 | 34.3 | 44.5 |
-| Llama-3.2-90B-Vision | 71.0 | 76.4 | 2.53 | 34.7 | 48.0 | 16.9 |
+Per-sample decomposition (%, default thresholds):
 
-`reproduce_paper.py` also prints the noise-condition taxonomy (pooled 11.1/16.2/21.5/51.2), the threshold
-sweeps, the per-task breakdown, the drop-one-layer ablation, the erratum diagnosis (CS > 0 for 6,827 of the
-6,828 pairs that pass the first two layers; 4,299 refusals were labelled V.S. by the old rule) and the human
-study (Cohen's κ 0.94/0.84/0.75; 80% of V.S. responses carry no textual sign of the blank image).
+| Model | P.B. | L.SC | V.S. | A.A. | R.R. |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-VL-32B | 0.2 | 0.9 | 0.4 | 0.0 | 98.5 |
+| Qwen3-VL-8B | 0.0 | 3.4 | 2.6 | 0.0 | 94.0 |
+| Qwen2.5-VL-72B | 0.0 | 4.7 | 0.2 | 0.0 | 95.1 |
+| Qwen2.5-VL-7B | 0.1 | 27.5 | 22.1 | 0.0 | 50.3 |
+| Llama-3.2-Vision-90B | 0.4 | 34.7 | 32.6 | 14.3 | 18.0 |
+| Llama-3.2-Vision-11B | 0.0 | 21.2 | 21.2 | 10.1 | 47.5 |
+| Molmo2-4B | 42.8 | 25.2 | 22.9 | 8.3 | 0.8 |
+| Pixtral-12B | 5.3 | 14.8 | 53.5 | 6.0 | 20.4 |
+| Phi-3.5-Vision | 1.6 | 39.8 | 13.6 | 23.2 | 21.8 |
+| LLaVA-NeXT-7B | 0.0 | 29.7 | 2.6 | 0.2 | 67.5 |
+| **Pooled (9 models without 90B, n = 9,000)** | **5.6** | **18.6** | **15.5** | **5.3** | **55.1** |
+
+**Caveat (Qwen2.5-VL-72B).** In 531 of its 995 acknowledgements the 72B model describes the black frame as
+"completely blank and white" (e.g. "No, there is no car in the image. The image is completely blank and white.").
+The judge counts these as acknowledgements because they state that the image has no content. Counted as
+fabrications instead, the 72B model would fabricate in 53.6% of cases, and fabrication would rise with scale in
+both the Qwen2.5-VL and the Llama-3.2-Vision family.
+
+`reproduce_paper.py` also prints the C2 table per model, the threshold sweeps (with the rank correlation of the
+models' V.S. counts against the default), the drop-one-stage ablation and the human study (Cohen's κ
+0.94/0.84/0.75; AUC of LAD 0.885, of VNS 0.749). The noise-condition table (`vse report results --condition
+noise`) uses the two-way judge, so it has no A.A. entries.
 
 ## Repository layout
 
@@ -106,8 +126,8 @@ study (Cohen's κ 0.94/0.84/0.75; 80% of V.S. responses carry no textual sign of
 vse/                 Python package (import name `vse`)
   conditions.py      blind / noise / conflict images (same sizes and seeds as the paper runs)
   metrics.py         LAD, VNS, CS (model-agnostic, via the wrapper interface)
-  taxonomy.py        corrected v5 rule `classify`, deprecated `classify_v1_deprecated`, report tables
-  judge.py           LLM judge (prompts of the paper) + rule-based no-GPU fallback
+  taxonomy.py        v6 rule `classify` (three-way decision), deprecated v5 / v1 rules, report tables
+  judge.py           LLM judge (three-way black-image prompt + prompts of the paper) + rule-based fallback
   answer_match.py    heuristic answer matcher (fallback for full-image correctness)
   models/            VLM wrappers + registry (name -> wrapper class, HF checkpoint)
   data.py            evaluation-set loading and image resolution
@@ -115,6 +135,7 @@ vse/                 Python package (import name `vse`)
   cli.py             `vse run | judge | report | models`
 data/                evaluation set (no images) — see data/README.md
 results/             per-sample outputs of the paper: 9 cohort models + Llama-3.2-90B
+  judge3/            three-way judge labels of the black-image responses (label3, match_gt)
 human_study/         150-item blinded human validation: instrument, raw annotations, analysis
 analysis/            supplementary analyses (metric correlations, profiles, per-task, rule-vs-judge)
 scripts/             prepare_images.py, reproduce_paper.py
@@ -122,10 +143,14 @@ scripts/             prepare_images.py, reproduce_paper.py
 
 Each record in `results/<model>_results.json` contains the question, ground truth and model name;
 `str_response_{full,blind,noise,conflict}` (non-full responses truncated to 200 characters, as judged);
-judge labels `bool_is_correct_full` and `bool_is_shortcut_{blind,noise,conflict}` (for blind/noise: the response
-commits to a content answer); `LAD_results` / `LAD_results_noise` (`LAD_delta`, `best_anchor`, `competition` = CS);
+judge labels `bool_is_correct_full` and `bool_is_shortcut_{blind,noise,conflict}` (two-way; for blind/noise: the
+response states an answer rather than refusing — the blind one is the v5 label, not used by the v6 decomposition); `LAD_results` / `LAD_results_noise` (`LAD_delta`, `best_anchor`, `competition` = CS);
 `float_vns_topk_mean_kl_{blind,noise,conflict}` (VNS) with per-token KL traces `list_resp_kl_*` and decision
 points; and the conflict partner used in that run (`conflict_global_id`, `conflict_image_objects`).
+`results/judge3/<model>_blind_judge3.jsonl` holds, per `global_id`, the three-way label `label3`
+(0 acknowledges, 1 absence only, 2 fabricates), `match_gt` (the black-image response matches the ground truth),
+the raw judge outputs, and `old_committed` (the v5 two-way label). New runs judged with `vse judge` store the same
+labels in the record as `int_judge3_blind` / `bool_match_gt_blind`.
 
 ## Supported models
 
@@ -174,12 +199,13 @@ The question is passed verbatim, with no system prompt or answer-format instruct
   57 sample/model pairs); `--anchors paper` reproduces it. On three models re-scored with all six anchors, the
   selected anchor is the same for 98.5–100% of samples.
 * **Noise image.** The noise stimulus is uniform random RGB pixels (`np.random.RandomState(42 + index)`), as in the
-  code that produced the results; the paper text describes it as Gaussian.
-* **Conflict image.** The released runs drew the conflict partner without a fixed seed, so partners differ between
-  models in `results/`. This repository fixes one partner per sample (`conflict_global_id` in
-  `data/eval_set.jsonl`, same selection rule). The conflict condition does not enter the taxonomy.
+  code that produced the results and as described in the paper (v6).
+* **Unrelated (conflict) image.** The released runs drew the unrelated partner without a fixed seed, so partners
+  differ between models in `results/`. This repository fixes one partner per sample (`conflict_global_id` in
+  `data/eval_set.jsonl`, same selection rule). The unrelated-image condition does not enter the decomposition.
 * **Judge.** Prompts and decoding are those of the paper (Llama-3.1-70B-Instruct, NF4 4-bit, greedy). The judge
-  saw the 200-character truncated blind/noise/conflict responses.
+  saw the 200-character truncated blind/noise/conflict responses. The released three-way labels were produced in
+  batches of 16 with left padding; `vse judge` queries one item at a time, which can change a few labels.
 * **Layer-wise probing** (Fig. 2 of the paper) is not part of this package.
 
 ## Data and licences
@@ -195,15 +221,17 @@ licences of the original datasets (GQA / Visual Genome, VQAv2 / COCO, A-OKVQA / 
 
 150 (model, sample) pairs, coded independently by two annotators on three behavioural questions (Q1 does the blind
 response acknowledge the anomaly, Q2 does the answer change, Q3 answer form), blinded to the framework labels.
+`scripts/reproduce_paper.py` compares Q1 with the three-way judge (92.6% agreement, κ = 0.83).
 
 ```bash
 python human_study/analyze_agreement.py human_study/annotations_A.json human_study/annotations_B.json
 python human_study/qc_single_annotator.py human_study/annotations_A.json
 ```
 
-`items_key.json` holds the framework label and metrics of each item. The items were sampled under the old labels
-(50 P.B. / 50 L.SC / 50 V.S.); the analysis applies the corrected rule, which splits the former V.S. items into
-26 V.S. and 24 R.R. (`--legacy-labels` reproduces the earlier analysis). `build_annotation_package.py` is the script
+`items_key.json` holds the label and metrics of each item. The items were sampled by the first two stages
+(50 P.B., 50 L.SC, 50 pairs that pass both); under the three-way decision the last 50 split into 12 V.S., 9 A.A.
+and 29 R.R. `analyze_agreement.py` reports the earlier (v5) label breakdown; the annotations code behaviour and do
+not depend on the labels. `build_annotation_package.py` is the script
 that generated the questionnaire (`package/`); the instrument is bilingual (English / Simplified Chinese) as
 deployed, and the English text is authoritative.
 
