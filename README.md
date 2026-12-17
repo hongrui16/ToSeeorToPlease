@@ -1,6 +1,7 @@
 # To See or To Please: Uncovering Visual Sycophancy and Split Beliefs in VLMs
 
 [![arXiv](https://img.shields.io/badge/arXiv-2603.18373-b31b1b.svg)](https://arxiv.org/abs/2603.18373)
+[![Dataset on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-HenryH101%2FToSeeorToPlease-yellow)](https://huggingface.co/datasets/HenryH101/ToSeeorToPlease)
 
 Official code and data for **"To See or To Please: Uncovering Visual Sycophancy and Split Beliefs in VLMs"**
 (Rui Hong, Shuxue Quan) — [arXiv:2603.18373](https://arxiv.org/abs/2603.18373).
@@ -211,8 +212,10 @@ The question is passed verbatim, with no system prompt or answer-format instruct
 ## Data and licences
 
 The evaluation set (`data/eval_set.jsonl`) lists 1,000 questions with their source IDs: 250 GQA (spatial),
-150 VQAv2 (counting), 250 A-OKVQA (complex reasoning), 350 POPE (object hallucination). Images are **not**
-included; `scripts/prepare_images.py` rebuilds them from the source datasets on the Hugging Face Hub and checks
+150 VQAv2 (counting), 250 A-OKVQA (complex reasoning), 350 POPE (object hallucination). Images are not in
+this repository; they are on the Hugging Face Hub with the questions
+([HenryH101/ToSeeorToPlease](https://huggingface.co/datasets/HenryH101/ToSeeorToPlease), config `eval`), and
+`scripts/prepare_images.py` rebuilds them from the source datasets on the Hugging Face Hub and checks
 them against SHA-256 hashes of the files used in the paper. The questions, answers and images remain under the
 licences of the original datasets (GQA / Visual Genome, VQAv2 / COCO, A-OKVQA / COCO, POPE / COCO); see
 `data/README.md`. The code is released under the MIT licence (`LICENSE`).
